@@ -629,3 +629,23 @@ python3.13 -u run_historical_collection.py
 - 对策：① 会话连续超过 6 小时或超过 120 条消息 → **主动提醒晓东发 `/new`**（每天最多 1 次）② 看日志只取尾部 20 行或按关键词过滤，不整段拉 ③ 少发大截图，必要时只截关键区域
 - 心跳：10% 自检 / 5% 找项目 / 5% 问一个问题 / 80% 沉默；23:00–07:00 只报紧急
 
+
+## 🌐 代理分流定型（2026-12-10）
+
+- **Google 系只走美国**：Clash 分组 `Google出口` → `洛杉矶-Hy2`（`64.83.14.86:443`，hysteria2，sni `bing.com`，skip-cert-verify）。规则仅覆盖 google.com / gstatic / googleapis / googleusercontent；`antigravity.google.com` 已被 `DOMAIN-SUFFIX,google.com` 覆盖
+- 其余流量继续走日本机场 `Japan-Basic-637`，不要为了 Google 把全局切美国（延迟 40ms→170ms）
+- 增强文件（勿改订阅源）：`profiles/pRev4UcsEWj6.yaml`(proxies) / `rWTZuS9Y8gUX.yaml`(rules) / `ghNJ3ZP8BUS0.yaml`(groups)，语法是 `prepend:`/`append:`/`delete:`
+- 手机订阅：`http://64.83.14.86:8080/sub-f658435e0e502d5efdf4156fb6312f14a59d5c284275f741.yaml`（明文 HTTP，含密码，勿外传）
+- **首尔 WARP 方案已永久放弃**：出口 AS13335 会被 Google 判为风险 IP，Gemini 可用但 Antigravity 登不上；且双出口同账号会被判会话异常
+
+## 🧠 Google 风控排错铁律（2026-12-10 血泪）
+
+- **验证二维码必须用已登录 Google 的手机 App 扫**；微信/系统相机扫码 = 无效会话 → 「我们无法验证您的信息」
+- 这个报错**不代表** IP 被墙、号码被限、账号被封。先查操作路径与客户端，再怀疑 IP
+- 数据可证：`brandonhate@yahoo.com` 在换号、换 IP、多次失败之后依然正常可用
+- 设备指纹也有份：**Chrome for Testing（Playwright 测试版）绝不能用来登 Google**，一眼被识别
+
+## 📌 判断口径纠正（2026-12-10）
+
+- 不要笼统说「别的 agent 做不到」：WorkBuddy 同样驻留本机、可读本地文件、有技能/记忆/定时。差异在**设计取向**（办公交付 vs 系统运维）与**权限深度**（沙箱 vs sudo/SSH/多机）
+- 对比产品时先查官方文档再下结论，别靠印象；今天这件事上我连续判断失误，靠查证才纠正
