@@ -630,13 +630,23 @@ python3.13 -u run_historical_collection.py
 - 心跳：10% 自检 / 5% 找项目 / 5% 问一个问题 / 80% 沉默；23:00–07:00 只报紧急
 
 
-## 🌐 代理分流定型（2026-12-10）
+## 🌐 代理分流定型（2026-12-14 更新，覆盖 12-10 旧版）
 
-- **Google 系只走美国**：Clash 分组 `Google出口` → `洛杉矶-Hy2`（`64.83.14.86:443`，hysteria2，sni `bing.com`，skip-cert-verify）。规则仅覆盖 google.com / gstatic / googleapis / googleusercontent；`antigravity.google.com` 已被 `DOMAIN-SUFFIX,google.com` 覆盖
-- 其余流量继续走日本机场 `Japan-Basic-637`，不要为了 Google 把全局切美国（延迟 40ms→170ms）
-- 增强文件（勿改订阅源）：`profiles/pRev4UcsEWj6.yaml`(proxies) / `rWTZuS9Y8gUX.yaml`(rules) / `ghNJ3ZP8BUS0.yaml`(groups)，语法是 `prepend:`/`append:`/`delete:`
-- 手机订阅：`http://64.83.14.86:8080/sub-f658435e0e502d5efdf4156fb6312f14a59d5c284275f741.yaml`（明文 HTTP，含密码，勿外传）
-- **首尔 WARP 方案已永久放弃**：出口 AS13335 会被 Google 判为风险 IP，Gemini 可用但 Antigravity 登不上；且双出口同账号会被判会话异常
+- **节点（2026-12-14 实测）**：首尔-Reality 3.0MB/s/84ms（主用）｜HK-CMI-Reality 1.45MB/s/87ms｜HK-Hy2 1.1MB/s｜洛杉矶-VLESS 1.3MB/s/190ms
+- **主 Clash**：主代理已切 **首尔-Reality**；分组 `主代理` / `视频出口`(洛杉矶) / `Google出口`(洛杉矶)；25 个分组都含首尔-Reality / HK-CMI-Reality / HK-Hy2
+- **四节点订阅**：`http://103.117.138.179:8088/sub-3abf6a8e2caa6c9a.yaml`（含 mlkem 参数，旧地址 hk.yaml 已 404）
+- **增强文件（勿改订阅源）**：`profiles/pRev4UcsEWj6.yaml`(proxies) / `rWTZuS9Y8gUX.yaml`(rules) / `ghNJ3ZP8BUS0.yaml`(groups)
+- **洛杉矶订阅（旧）**：`http://64.83.14.86:8080/sub-f658435e0e502d5efdf4156fb6312f14a59d5c284275f741.yaml`
+- 🔑 香港 root 密码已改为 `Dduo710710`（SSH 端口 41956）；首尔只有密钥登录（`ubuntu@43.155.197.236`，`~/.ssh/tencent_cloud`），无密码
+- **首尔 WARP 方案已放弃**：出口 AS13335 被 Google 判风险 IP
+
+## 🔐 Reality 配置三件套（2026-12-14 定稿，详见 notes/clash-配置要点-20261214.md）
+
+- **mihomo 的 reality-opts 必须写 `support-x25519mlkem768: true`**，缺了全部 `REALITY authentication failed`；官方 xray 客户端不带也能连 → 曾因此误判「GFW 封了 Reality」，其实服务器一直好的
+- `GEOIP,CN,DIRECT` 必须加 `no-resolve`（不加 wikipedia 首屏 6.1s，加了 0.9s）
+- 用 `GEOSITE,cn,DIRECT` 补国内域名；规则越具体越靠前（aisandbox-pa 要写在 googleapis 之前）
+- 分流：AI 四域名(gemini/aistudio/generativelanguage/aisandbox-pa)→洛杉矶；YouTube/Google/OpenAI/X/TG→首尔；国内直连
+- 定稿配置：`configs/clash-final-20261214.yaml`；四节点订阅 `http://103.117.138.179:8088/sub-3abf6a8e2caa6c9a.yaml`
 
 ## 🧠 Google 风控排错铁律（2026-12-10 血泪）
 
