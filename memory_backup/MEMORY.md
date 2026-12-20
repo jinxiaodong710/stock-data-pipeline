@@ -659,3 +659,12 @@ python3.13 -u run_historical_collection.py
 
 - 不要笼统说「别的 agent 做不到」：WorkBuddy 同样驻留本机、可读本地文件、有技能/记忆/定时。差异在**设计取向**（办公交付 vs 系统运维）与**权限深度**（沙箱 vs sudo/SSH/多机）
 - 对比产品时先查官方文档再下结论，别靠印象；今天这件事上我连续判断失误，靠查证才纠正
+
+## 🖥️ 两台 Windows 机器（2026-12-20 打通）<!-- project: path:/Users/jin/.openclaw/workspace -->
+
+- **笔记本**：`ssh notebook`（= `laptop` / `笔记本` 别名）→ jxdon@192.168.3.5，密钥 `~/.ssh/id_ed25519`；Python `D:\Python312`，脚本 `D:\stock`，库 `D:\stock\stock_data.duckdb`
+- **台式机**：`ssh desktop`（= `pc` / `台式机` 别名）→ Administrator@192.168.3.45，同密钥；Win10 19045；Python `D:\Python312`，脚本 `D:\stock`（561 文件），库 `D:\stock\stock_data.duckdb`；Office 365 **必须装 C 盘**（junction 装 D 盘会崩 0xc0000409）
+- 两台都**关了睡眠/休眠**（powercfg standby/hibernate timeout 0），台式机还支持 Wake-on-LAN（MAC f4:6d:04:2b:9a:7a）
+- 台式机系统代理残留 `127.0.0.1:7897`（无 Clash 在跑）→ 会让 pip/tushare/Office 登录全挂，处理办法：`ProxyEnable` 设为 0
+- Windows 上跑 GUI（采集4/头等舱/截图/UI自动化）要用**计划任务 Interactive**（`New-ScheduledTaskPrincipal -LogonType Interactive -RunLevel Highest` + `Start-ScheduledTask`），ssh 直接跑在 session 0 看不到窗口
+- PS 脚本中文必须 **UTF-8 带 BOM**（否则 PS 5.1 当 GBK 读 → 语法错误）；批处理用 GBK；传文件用 base64 stdin（scp 的 sftp 子系统在 Windows 上常挂）
