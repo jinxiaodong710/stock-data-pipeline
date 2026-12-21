@@ -662,7 +662,7 @@ python3.13 -u run_historical_collection.py
 
 ## 🖥️ 两台 Windows 机器（2026-12-20 打通）<!-- project: path:/Users/jin/.openclaw/workspace -->
 
-- **笔记本**：`ssh notebook`（= `laptop` / `笔记本` 别名）→ jxdon@192.168.3.5，密钥 `~/.ssh/id_ed25519`；Python `D:\Python312`，脚本 `D:\stock`，库 `D:\stock\stock_data.duckdb`
+- **笔记本**：`ssh notebook`（= `laptop` / `笔记本` 别名）→ jxdon@192.168.3.5，密钥 `~/.ssh/id_ed25519`；Python `D:\Python312`，脚本 `D:\stock`，库 `D:\stock\stock_data.duckdb`；Office 365（O365ProPlusRetail，16.0.20625.20262）2026-12-21 装在 C 盘，登录微软账号激活，ODT 文件在 `C:\ODT`
 - **台式机**：`ssh desktop`（= `pc` / `台式机` 别名）→ Administrator@192.168.3.45，同密钥；Win10 19045；Python `D:\Python312`，脚本 `D:\stock`（561 文件），库 `D:\stock\stock_data.duckdb`；Office 365 **必须装 C 盘**（junction 装 D 盘会崩 0xc0000409）
 - 两台都**关了睡眠/休眠**（powercfg standby/hibernate timeout 0），台式机还支持 Wake-on-LAN（MAC f4:6d:04:2b:9a:7a）
 - 台式机系统代理残留 `127.0.0.1:7897`（无 Clash 在跑）→ 会让 pip/tushare/Office 登录全挂，处理办法：`ProxyEnable` 设为 0
