@@ -668,3 +668,13 @@ python3.13 -u run_historical_collection.py
 - 台式机系统代理残留 `127.0.0.1:7897`（无 Clash 在跑）→ 会让 pip/tushare/Office 登录全挂，处理办法：`ProxyEnable` 设为 0
 - Windows 上跑 GUI（采集4/头等舱/截图/UI自动化）要用**计划任务 Interactive**（`New-ScheduledTaskPrincipal -LogonType Interactive -RunLevel Highest` + `Start-ScheduledTask`），ssh 直接跑在 session 0 看不到窗口
 - PS 脚本中文必须 **UTF-8 带 BOM**（否则 PS 5.1 当 GBK 读 → 语法错误）；批处理用 GBK；传文件用 base64 stdin（scp 的 sftp 子系统在 Windows 上常挂）
+
+## 🔌 台式机关机唤醒（WoL）五关（2026-12-21 打通）<!-- project: path:/Users/jin/.openclaw/workspace -->
+
+- 台式机 = `ssh desktop`（现在 **192.168.3.63**，网口"以太网 2" MAC `F4-6D-04-2B-99-4B`；另一网口 ...9A-7A 未接线）
+- 关机唤醒要同时满足：①BIOS `EuP Ready`=关闭（否则关机断网卡电，看网口灯判断）②BIOS `Power On By PCI/PCI-E Devices`=开启（`Power On By RTC` 只是定时开机，无关）③`HiberbootEnabled=0` 关快速启动 ④发对 MAC ⑤驱动带 `WakeFromShutdown`
+- 自带 Microsoft 驱动 12.10.16.0 没有 WakeFromShutdown；需 Marvell 88E8056 **11.22.3.9**（NAS 公共空间 `Marvell-88E8056-11.22.3.9-Win7-x64.zip`），装完设 `WakeFromShutdown=1`、`WakeUpModeCap=25`(Magic Packet)
+- 降级装旧驱动：`pnputil /install` 不绑定；用 `UpdateDriverForPlugAndPlayDevicesW(..., InstallFlags=1 /*FORCE*/)`（newdev.dll，PS Add-Type）才成
+- `powercfg /devicequery wake_armed` 只留目标网卡；其余设备 `powercfg /devicedisablewake` 防误唤醒
+- 实测 S5 关机 WoL 56 秒启动、休眠 6 秒；验证硬证据是 Kernel-General 12/13 启动表 + `powercfg /lastwake`
+- 重启后 console 停登录屏 → 配 `Winlogon\AutoAdminLogon=1`+DefaultUserName/DefaultPassword 自动进桌面（密码明文存注册表，需留意）
