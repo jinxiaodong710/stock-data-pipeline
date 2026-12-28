@@ -388,7 +388,7 @@ python3.13 -u run_historical_collection.py
 - API Key: sk-159…e259（存于 auth-profiles.json）
 - Gateway: local 模式，127.0.0.1:18789
 - 角色: 灾难恢复备机，Mac Mini 挂了就切这台
-- 记忆: MEMORY.md 与 Mac 同步，daily 记忆手动同步
+- 记忆: MEMORY.md 与 Mac 同步；2026-12-28 全量覆盖对齐（memory/、notes/、顶层 md，rsync -a --delete 排除 conversations.duckdb），md5 全部一致
 - 注意: 无微信插件，无活跃 session
 
 ### 红牛（2026-05-21，原名「新服务器」）
@@ -678,3 +678,15 @@ python3.13 -u run_historical_collection.py
 - `powercfg /devicequery wake_armed` 只留目标网卡；其余设备 `powercfg /devicedisablewake` 防误唤醒
 - 实测 S5 关机 WoL 56 秒启动、休眠 6 秒；验证硬证据是 Kernel-General 12/13 启动表 + `powercfg /lastwake`
 - 重启后 console 停登录屏 → 配 `Winlogon\AutoAdminLogon=1`+DefaultUserName/DefaultPassword 自动进桌面（密码明文存注册表，需留意）
+
+## 📊 创业板选股（头等舱简版，2026-12-28 上线）<!-- project: path:/Users/jin/.openclaw/workspace -->
+
+- 晓东在 NAS(192.168.3.40) 顶层放了 `创业板选股.py`（简版，依赖同目录 `头等舱1.46.py` + `stock_data.duckdb`），已部署到 Mac `~/go/cyb/`：脚本原封不动、venv(Py3.13+duckdb/numpy/pandas/PySide6)、`run.sh`、软链 `stock_data.duckdb` → `~/go/data/stock_data.duckdb`（1.46 用 `APP_DIR/stock_data.duckdb`，靠软链对接，不改代码）
+- 定时：automations `a7fd635a-5e0c-4f6a-bac6-94b720cad6e7`，cron `0 19 * * 1-5` Asia/Shanghai，跑 `~/go/cyb/run.sh`，**输出原封打回微信**（不总结不改写）
+- 运行细节：必须 `DYLD_LIBRARY_PATH=/opt/homebrew/opt/expat/lib`；系统 pip 被 PEP668 挡，用 venv；输出落 `~/go/cyb/outputs/创业板简选/创业板选股_<行情日>_<时间戳>.txt`
+- 报告结构：最后选股 / 回测持仓（止损价、持仓最低价）/ 选股漏斗 / 核对提示（较上日缺行）
+
+### 日线漏行自愈（2026-12-28 上线）
+- 问题：16:15 日线采集遇 Tushare `daily` **500次/分钟限频**，5225 只里漏 20~30 只（当天有成交却没入 `stock_prices`），下游选股/回测吃残数据；停牌股缺行属正常
+- 方案：`~/go/heal_daily_missing.py` 的 `heal_missing_rows(db_path, date)` 对比上一交易日缺行 → 调 `stock_data_collector._fetch_and_process_stock_hist_ts` 单日补，最多 2 轮；已插进 `collect_and_push.py` 的「1c 日线漏行自愈」（在 1b 指数之后、2/3 推送之前，补回的行会被一起推首尔/金都）；旧版备份 `collect_and_push.py.bak_20261228_1913`
+- 实测：删 300192/300740 两行 → 第1轮补回2只、第2轮剩4只停牌(000679/000826/002528/300147)，行数回到 5215
