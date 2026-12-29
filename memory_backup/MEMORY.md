@@ -690,3 +690,11 @@ python3.13 -u run_historical_collection.py
 - 问题：16:15 日线采集遇 Tushare `daily` **500次/分钟限频**，5225 只里漏 20~30 只（当天有成交却没入 `stock_prices`），下游选股/回测吃残数据；停牌股缺行属正常
 - 方案：`~/go/heal_daily_missing.py` 的 `heal_missing_rows(db_path, date)` 对比上一交易日缺行 → 调 `stock_data_collector._fetch_and_process_stock_hist_ts` 单日补，最多 2 轮；已插进 `collect_and_push.py` 的「1c 日线漏行自愈」（在 1b 指数之后、2/3 推送之前，补回的行会被一起推首尔/金都）；旧版备份 `collect_and_push.py.bak_20261228_1913`
 - 实测：删 300192/300740 两行 → 第1轮补回2只、第2轮剩4只停牌(000679/000826/002528/300147)，行数回到 5215
+
+## 🤖 GPT/Codex 订阅接入（2026-12-29 打通）
+- 账号：金晓东 Plus（`dgfhjhgfdsfsad804@gmail.com`）→ `codex login` OAuth 完成，`~/.codex/auth.json` plan=plus。
+- 关键：**CLI 必须升到 ≥0.180.0**（旧 0.137.0 的模型目录只有 codex-auto-review，报 `model_not_found`）；`npm i -g @openai/codex@latest`。
+- 可用模型：gpt-6.3-astra / gpt-6.2-astra / gpt-6.2-sol / gpt-6.1-sol / gpt-6.1-terra / gpt-6-sol / gpt-6-luna / gpt-5.6-luna。
+- 必须走代理：`HTTPS_PROXY/HTTP_PROXY/ALL_PROXY=http://127.0.0.1:7897`。
+- 封装：`~/.local/bin/gpt "问题"`（默认 gpt-6.2-sol，可 `-m` 换模型）。
+- 旧 k12 教师号（evan.ryan@albaschools.org）不可用于 Codex：plan k12 不在白名单，所有模型 model_not_found；网页版可登录（免费版样式，无 Plus 权益）。
